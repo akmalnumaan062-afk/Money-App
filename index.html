@@ -67,7 +67,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .data-log-item{background:linear-gradient(145deg,#0d1f3c,#0a1628);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px;font-size:.78rem}
 .data-log-item .dl-date{color:var(--blue2);font-weight:600}.data-log-item .dl-amount{color:var(--text);margin-left:8px}.data-log-item .dl-total{color:var(--muted);font-size:.7rem}
 .data-empty{color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0}
-.grid-container{padding:16px 20px;max-width:1400px;margin:0 auto;flex:1}
+.countdown-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(6,14,31,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:10;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.countdown-box{text-align:center}
+.countdown-box .cb-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:3px;margin-bottom:12px;font-weight:600}
+.countdown-box .cb-time{font-size:3.5rem;font-weight:800;color:var(--blue2);font-family:monospace;letter-spacing:3px;text-shadow:0 0 30px rgba(59,130,246,.4)}
+.countdown-box .cb-unit{font-size:.9rem;color:var(--blue);margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:2px}
+.countdown-box .cb-start{font-size:.75rem;color:var(--muted);margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+.grid-container{position:relative;padding:16px 20px;max-width:1400px;margin:0 auto;flex:1;min-height:60vh}
 .grid-title{text-align:center;font-size:.72rem;color:var(--muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:2px;font-weight:600}
 .filter-bar{display:flex;justify-content:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
 .filter-bar input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:.8rem;width:140px;outline:none}.filter-bar input:focus{border-color:var(--blue)}
@@ -86,7 +92,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .modal-box{background:linear-gradient(145deg,#0d1f3c,#0a1628);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:380px;width:100%;text-align:center}
 .modal-box h3{color:var(--red2);margin-bottom:12px;font-size:1.05rem}.modal-box p{color:var(--muted);font-size:.82rem;margin-bottom:20px;line-height:1.5}
 .modal-btns{display:flex;gap:10px;justify-content:center}.modal-btns .hbtn{padding:10px 24px;font-size:.82rem}
-@media(max-width:480px){.auth-card,.setup-card{padding:28px 20px}.header{padding:12px 14px}.header-top h1{font-size:1rem}.number-grid{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}.num-cell{font-size:.72rem;border-radius:6px}.data-panel{width:100%;max-width:100%;right:-100%}.header-actions{gap:6px}.hbtn{padding:6px 10px;font-size:.68rem}}
+@media(max-width:480px){.auth-card,.setup-card{padding:28px 20px}.header{padding:12px 14px}.header-top h1{font-size:1rem}.number-grid{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}.num-cell{font-size:.72rem;border-radius:6px}.data-panel{width:100%;max-width:100%;right:-100%}.header-actions{gap:6px}.hbtn{padding:6px 10px;font-size:.68rem}.countdown-box .cb-time{font-size:2.5rem}}
 @media(min-width:768px){.number-grid{grid-template-columns:repeat(20,1fr)}}
 </style>
 </head>
@@ -105,7 +111,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 
 <div class="screen setup-screen" id="screenSetup"><div class="setup-card"><h2>Start New Survey</h2><div class="subtitle">Choose your saving challenge period</div><div class="user-badge">Signed in as <span id="setupUserId"></span></div><div class="form-group"><label>Start Date</label><input type="date" id="surveyStartDate"></div><div class="form-group"><label>Duration</label></div><div class="duration-options"><div class="duration-option" data-days="30" data-label="1 Month" onclick="selectDuration(this)"><div class="dur-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="dur-label">1 Month</div><div class="dur-days">30 days</div></div><div class="duration-option" data-days="182" data-label="6 Months" onclick="selectDuration(this)"><div class="dur-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="18"/><line x1="12" y1="14" x2="12" y2="18"/></svg></div><div class="dur-label">6 Months</div><div class="dur-days">182 days</div></div><div class="duration-option selected" data-days="365" data-label="1 Year" onclick="selectDuration(this)"><div class="dur-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="dur-label">1 Year</div><div class="dur-days">365 days</div></div></div><button class="auth-btn auth-btn-primary" onclick="startSurvey()"><svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Start Survey</button><div class="logout-link"><a onclick="doLogout()">Sign out</a></div></div></div>
 
-<div class="screen chart-screen" id="screenChart"><div class="header"><div class="header-top"><h1><svg class="icon logo-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Money Collecting Chart</h1><button class="data-btn" onclick="toggleDataPanel()" title="View Details"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg><span class="badge" id="dataBadge">!</span></button></div><div class="progress-section"><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div><div class="progress-text" id="progressText">0 / 0 boxes cut (0%)</div></div><div class="header-actions"><button class="hbtn hbtn-export" onclick="exportData()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button><button class="hbtn hbtn-delete" onclick="openDeleteModal()"><svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button><button class="hbtn hbtn-logout" onclick="doLogout()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</button></div></div><div class="grid-container"><div class="grid-title">Tap a number to mark the amount you added</div><div class="filter-bar"><input type="number" id="searchNum" placeholder="Jump to #" min="1" oninput="jumpToNumber()"><select id="filterSelect" onchange="filterGrid()"><option value="all">Show All</option><option value="crossed">Cut Only</option><option value="uncrossed">Remaining</option></select></div><div class="number-grid" id="numberGrid"></div></div></div>
+<div class="screen chart-screen" id="screenChart"><div class="header"><div class="header-top"><h1><svg class="icon logo-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Money Collecting Chart</h1><button class="data-btn" onclick="toggleDataPanel()" title="View Details"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg><span class="badge" id="dataBadge">!</span></button></div><div class="progress-section"><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div><div class="progress-text" id="progressText">0 / 0 boxes cut (0%)</div></div><div class="header-actions"><button class="hbtn hbtn-export" onclick="exportData()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button><button class="hbtn hbtn-delete" onclick="openDeleteModal()"><svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button><button class="hbtn hbtn-logout" onclick="doLogout()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</button></div></div><div class="grid-container"><div class="countdown-overlay" id="countdownOverlay" style="display:none"><div class="countdown-box"><div class="cb-label">Survey Starts In</div><div class="cb-time" id="countdownTime">--</div><div class="cb-unit" id="countdownUnit"></div><div class="cb-start" id="countdownStart"></div></div></div><div class="grid-title" id="gridTitle">Tap a number to mark the amount you added</div><div class="filter-bar"><input type="number" id="searchNum" placeholder="Jump to #" min="1" oninput="jumpToNumber()"><select id="filterSelect" onchange="filterGrid()"><option value="all">Show All</option><option value="crossed">Cut Only</option><option value="uncrossed">Remaining</option></select></div><div class="number-grid" id="numberGrid"></div></div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -139,12 +145,59 @@ function selectDuration(el){document.querySelectorAll('.duration-option').forEac
 
 async function startSurvey(){const sd=document.getElementById('surveyStartDate').value;if(!sd){showToast('Select a start date');return}surveyConfig={startDate:sd,duration:selectedDuration.days,totalDays:selectedDuration.days,label:selectedDuration.label};crossedNumbers=new Set();activityLog={};showLoading('Starting...');try{await saveChartData();hideLoading();showToast('Survey started');showChartScreen()}catch(e){hideLoading();showToast('Error: '+e.message)}}
 
-function showChartScreen(){buildGrid();updateStats();updateNotif();showScreen('screenChart')}
-function getEndDate(){const r=surveyConfig.totalDays-crossedNumbers.size;if(r<=0)return todayStr();const e=new Date();e.setDate(e.getDate()+r);return e.getFullYear()+'-'+String(e.getMonth()+1).padStart(2,'0')+'-'+String(e.getDate()).padStart(2,'0')}
+function isSurveyActive(){return todayStr()>=surveyConfig.startDate}
 
+function showChartScreen(){
+  buildGrid();updateStats();updateNotif();
+  const overlay=document.getElementById('countdownOverlay');
+  const gridTitle=document.getElementById('gridTitle');
+  const filterBar=document.querySelector('.filter-bar');
+  if(!isSurveyActive()){
+    overlay.style.display='flex';
+    gridTitle.style.display='none';
+    if(filterBar)filterBar.style.display='none';
+    document.getElementById('countdownStart').textContent='Starts: '+formatDate(surveyConfig.startDate);
+    updateCountdown();
+    if(!window._cdInterval)window._cdInterval=setInterval(()=>{updateCountdown()},30000);
+  }else{
+    overlay.style.display='none';
+    gridTitle.style.display='';
+    if(filterBar)filterBar.style.display='';
+    if(window._cdInterval){clearInterval(window._cdInterval);window._cdInterval=null}
+  }
+  showScreen('screenChart');
+}
+
+function updateCountdown(){
+  const start=new Date(surveyConfig.startDate+'T00:00:00');
+  const now=new Date();
+  let diffMs=start-now;
+  if(diffMs<=0){showChartScreen();return}
+  const totalHours=Math.floor(diffMs/(1000*60*60));
+  const totalDays=Math.floor(totalHours/24);
+  const el=document.getElementById('countdownTime');
+  const unitEl=document.getElementById('countdownUnit');
+  if(totalHours>=100){
+    const rh=totalHours%24;
+    el.textContent=totalDays+'d '+rh+'h';
+    unitEl.textContent='Days Remaining';
+  }else{
+    const mins=Math.floor((diffMs%(1000*60*60))/(1000*60));
+    el.textContent=totalHours+'h '+mins+'m';
+    unitEl.textContent='Hours Remaining';
+  }
+}
+
+function getEndDate(){const r=surveyConfig.totalDays-crossedNumbers.size;if(r<=0)return todayStr();const e=new Date();e.setDate(e.getDate()+r);return e.getFullYear()+'-'+String(e.getMonth()+1).padStart(2,'0')+'-'+String(e.getDate()).padStart(2,'0')}
 function buildGrid(){const g=document.getElementById('numberGrid');g.innerHTML='';for(let i=1;i<=surveyConfig.totalDays;i++){const c=document.createElement('div');c.className='num-cell'+(crossedNumbers.has(i)?' crossed':'');c.textContent=i;c.dataset.num=i;c.id='cell-'+i;c.addEventListener('click',()=>toggleNumber(i));g.appendChild(c)}}
 
-function toggleNumber(num){const today=todayStr();if(crossedNumbers.has(num)){crossedNumbers.delete(num);if(activityLog[today]){activityLog[today]=activityLog[today].filter(n=>n!==num);if(!activityLog[today].length)delete activityLog[today]}showToast('Removed Rs'+num)}else{crossedNumbers.add(num);if(!activityLog[today])activityLog[today]=[];activityLog[today].push(num);showToast('Added Rs'+num)}const c=document.getElementById('cell-'+num);if(c)c.classList.toggle('crossed');updateStats();updateNotif();debouncedSave()}
+function toggleNumber(num){
+  if(!isSurveyActive()){showToast('Survey has not started yet!');return}
+  const today=todayStr();
+  if(crossedNumbers.has(num)){crossedNumbers.delete(num);if(activityLog[today]){activityLog[today]=activityLog[today].filter(n=>n!==num);if(!activityLog[today].length)delete activityLog[today]}showToast('Removed Rs'+num)}
+  else{crossedNumbers.add(num);if(!activityLog[today])activityLog[today]=[];activityLog[today].push(num);showToast('Added Rs'+num)}
+  const c=document.getElementById('cell-'+num);if(c)c.classList.toggle('crossed');updateStats();updateNotif();debouncedSave();
+}
 
 function debouncedSave(){clearTimeout(saveTimeout);saveTimeout=setTimeout(()=>saveChartData(),1500)}
 async function saveChartData(){if(!authToken)return;try{await apiCall('/api/data',{action:'save',token:authToken,chartData:{crossed:[...crossedNumbers],log:activityLog,survey:surveyConfig}})}catch(e){console.error('Save error',e)}}
@@ -153,7 +206,27 @@ function updateStats(){const total=[...crossedNumbers].reduce((s,n)=>s+n,0);cons
 
 function toggleDataPanel(){const p=document.getElementById('dataPanel'),o=document.getElementById('dataOverlay');if(p.classList.contains('open')){p.classList.remove('open');o.classList.remove('show')}else{renderDataPanel();p.classList.add('open');o.classList.add('show')}}
 
-function renderDataPanel(){const total=[...crossedNumbers].reduce((s,n)=>s+n,0),boxes=crossedNumbers.size,rem=surveyConfig.totalDays-boxes,endDate=getEndDate();const el=document.getElementById('dataPanelContent');let html='';html+='<div class="data-stat"><div class="ds-label">Total Balance</div><div class="ds-value blue">Rs '+total.toLocaleString()+'</div></div>';html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';html+='<div class="data-stat"><div class="ds-label">Boxes Cut</div><div class="ds-value green">'+boxes+'</div></div>';html+='<div class="data-stat"><div class="ds-label">Remaining</div><div class="ds-value red">'+Math.max(0,rem)+'</div></div>';html+='</div>';html+='<div class="data-stat"><div class="ds-label">Duration</div><div class="ds-value" style="font-size:.95rem">'+surveyConfig.label+' ('+surveyConfig.totalDays+' days)</div></div>';html+='<div class="data-stat"><div class="ds-label">User</div><div class="ds-value" style="font-size:.9rem">'+currentUser.userId+'</div></div>';const dates=Object.keys(activityLog).sort();if(dates.length>0){html+='<div class="data-section-title">Activity Log</div>';dates.slice().reverse().forEach(ds=>{const a=activityLog[ds],sum=a.reduce((s,n)=>s+n,0);html+='<div class="data-log-item"><span class="dl-date">'+formatDate(ds)+'</span><span class="dl-amount">Rs '+a.join(' + Rs ')+'</span><div class="dl-total">Day total: Rs '+sum+'</div></div>'})}else{html+='<div class="data-section-title">Activity Log</div><div class="data-empty">No activity yet. Tap a number to start.</div>'}const today=todayStr(),startDate=new Date(surveyConfig.startDate+'T00:00:00'),todayDate=new Date(today+'T00:00:00'),daysPassed=Math.max(0,Math.round((todayDate-startDate)/(1000*60*60*24))+1),missing=Math.max(0,daysPassed-boxes);html+='<div class="data-section-title">Status</div>';if(missing>0){html+='<div class="data-stat" style="border-color:rgba(220,38,38,.3)"><div class="ds-label">Missing Days</div><div class="ds-value red">'+missing+' day'+(missing>1?'s':'')+' behind</div><div style="font-size:.72rem;color:var(--muted);margin-top:4px">Cut '+missing+' more box'+(missing>1?'es':'')+' to catch up</div></div>'}else if(boxes>=surveyConfig.totalDays){html+='<div class="data-stat" style="border-color:rgba(16,185,129,.3)"><div class="ds-label">Status</div><div class="ds-value green">Survey Complete!</div></div>'}else{const ahead=boxes-daysPassed;html+='<div class="data-stat" style="border-color:rgba(37,99,235,.3)"><div class="ds-label">Status</div><div class="ds-value blue">'+(ahead>0?ahead+' boxes ahead':'On track')+'</div></div>'}el.innerHTML=html}
+function renderDataPanel(){
+  const total=[...crossedNumbers].reduce((s,n)=>s+n,0),boxes=crossedNumbers.size,rem=surveyConfig.totalDays-boxes,endDate=getEndDate();
+  const el=document.getElementById('dataPanelContent');
+  let html='';
+  html+='<div class="data-stat"><div class="ds-label">Total Balance</div><div class="ds-value blue">Rs '+total.toLocaleString()+'</div></div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
+  html+='<div class="data-stat"><div class="ds-label">Boxes Cut</div><div class="ds-value green">'+boxes+'</div></div>';
+  html+='<div class="data-stat"><div class="ds-label">Remaining</div><div class="ds-value red">'+Math.max(0,rem)+'</div></div>';
+  html+='</div>';
+  html+='<div class="data-stat"><div class="ds-label">Duration</div><div class="ds-value" style="font-size:.95rem">'+surveyConfig.label+' ('+surveyConfig.totalDays+' days)</div></div>';
+  html+='<div class="data-stat"><div class="ds-label">User</div><div class="ds-value" style="font-size:.9rem">'+currentUser.userId+'</div></div>';
+  const dates=Object.keys(activityLog).sort();
+  if(dates.length>0){html+='<div class="data-section-title">Activity Log</div>';dates.slice().reverse().forEach(ds=>{const a=activityLog[ds],sum=a.reduce((s,n)=>s+n,0);html+='<div class="data-log-item"><span class="dl-date">'+formatDate(ds)+'</span><span class="dl-amount">Rs '+a.join(' + Rs ')+'</span><div class="dl-total">Day total: Rs '+sum+'</div></div>'})}
+  else{html+='<div class="data-section-title">Activity Log</div><div class="data-empty">No activity yet. Tap a number to start.</div>'}
+  const today=todayStr(),startDate=new Date(surveyConfig.startDate+'T00:00:00'),todayDate=new Date(today+'T00:00:00'),daysPassed=Math.max(0,Math.round((todayDate-startDate)/(1000*60*60*24))+1),missing=Math.max(0,daysPassed-boxes);
+  html+='<div class="data-section-title">Status</div>';
+  if(missing>0){html+='<div class="data-stat" style="border-color:rgba(220,38,38,.3)"><div class="ds-label">Missing Days</div><div class="ds-value red">'+missing+' day'+(missing>1?'s':'')+' behind</div><div style="font-size:.72rem;color:var(--muted);margin-top:4px">Cut '+missing+' more box'+(missing>1?'es':'')+' to catch up</div></div>'}
+  else if(boxes>=surveyConfig.totalDays){html+='<div class="data-stat" style="border-color:rgba(16,185,129,.3)"><div class="ds-label">Status</div><div class="ds-value green">Survey Complete!</div></div>'}
+  else{const ahead=boxes-daysPassed;html+='<div class="data-stat" style="border-color:rgba(37,99,235,.3)"><div class="ds-label">Status</div><div class="ds-value blue">'+(ahead>0?ahead+' boxes ahead':'On track')+'</div></div>'}
+  el.innerHTML=html;
+}
 
 function updateNotif(){const badge=document.getElementById('dataBadge'),today=todayStr(),startDate=new Date(surveyConfig.startDate+'T00:00:00'),todayDate=new Date(today+'T00:00:00'),daysPassed=Math.max(0,Math.round((todayDate-startDate)/(1000*60*60*24))+1),boxes=crossedNumbers.size,missing=Math.max(0,daysPassed-boxes);if(missing>0){badge.textContent=missing>9?'9+':missing;badge.classList.add('show')}else{badge.classList.remove('show')}}
 
