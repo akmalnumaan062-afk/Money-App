@@ -141,4 +141,37 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Both User ID and Email are required' });
       }
 
-      
+      const raw = await redis.get(`user:${userId.toLowerCase()}`);
+      if (!raw) {
+        await redis.disconnect();
+        return res.status(404).json({ error: 'No account found with this User ID' });
+      }
+
+      const user = JSON.parse(raw);
+      if (user.email !== email.toLowerCase()) {
+        await redis.disconnect();
+        return res.status(404).json({ error: 'Email does not match this User ID' });
+      }
+
+      await redis.disconnect();
+      return res.status(200).json({ message: 'Account found!', password: user.password, userId: user.userId, email: user.email });
+    }
+
+    if (action === 'logout') {
+      const { token } = req.body;
+      if (token) {
+        await redis.del(`session:${token}`);
+      }
+      await redis.disconnect();
+      return res.status(200).json({ message: 'Logged out successfully' });
+    }
+
+    await redis.disconnect();
+    return res.status(400).json({ error: 'Invalid action' });
+
+  } catch (err) {
+    console.error('Auth API error:', err);
+    await redis.disconnect();
+    return res.status(500).json({ error: 'Server error. Please try again.' });
+  }
+}
