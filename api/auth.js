@@ -1,8 +1,14 @@
-import { kv } from '@vercel/kv';
-import crypto from 'crypto';
+import Redis from 'ioredis';
+
+function getRedis() {
+  return new Redis(process.env.REDIS_URL, {
+    maxRetriesPerRequest: 3,
+    lazyConnect: true,
+    enableAutoPipelining: true
+  });
+}
 
 export default async function handler(req, res) {
-  // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -10,13 +16,24 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
+  const redis = getRedis();
+  let redisError = false;
+
+  try {
+    await redis.connect();
+  } catch (e) {
+    redisError = true;
+  }
+
+  if (redisError) {
+    return res.status(500).json({ error: 'Database connection failed.' });
+  }
+
   const { action } = req.body;
 
   try {
-    // ===================== REGISTER =====================
     if (action === 'register') {
       const { userId, email, password } = req.body;
-
       if (!userId || !email || !password) {
         return res.status(400).json({ error: 'All fields are required' });
       }
@@ -30,19 +47,18 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Password must be at least 4 characters' });
       }
 
-      // Check userId uniqueness
-      const existingUser = await kv.get(`user:${userId.toLowerCase()}`);
+      const existingUser = await redis.get(`user:${userId.toLowerCase()}`);
       if (existingUser) {
+        await redis.disconnect();
         return res.status(409).json({ error: 'User ID already taken. Try another one.' });
       }
 
-      // Check email uniqueness
-      const existingEmail = await kv.get(`email:${email.toLowerCase()}`);
+      const existingEmail = await redis.get(`email:${email.toLowerCase()}`);
       if (existingEmail) {
+        await redis.disconnect();
         return res.status(409).json({ error: 'This email is already registered' });
       }
 
-      // Create user
       const userData = {
         userId: userId.toLowerCase(),
         email: email.toLowerCase(),
@@ -50,12 +66,14 @@ export default async function handler(req, res) {
         createdAt: new Date().toISOString()
       };
 
-      await kv.set(`user:${userId.toLowerCase()}`, userData);
-      await kv.set(`email:${email.toLowerCase()}`, userId.toLowerCase());
+      await redis.set(`user:${userId.toLowerCase()}`, JSON.stringify(userData));
+      await redis.set(`email:${email.toLowerCase()}`, userId.toLowerCase());
 
-      // Auto-create session
+      const crypto = await import('crypto');
       const token = crypto.randomBytes(32).toString('hex');
-      await kv.set(`session:${token}`, { userId: userId.toLowerCase(), email: email.toLowerCase() }, { ex: 60 * 60 * 24 * 30 }); // 30 days
+      await redis.set(`session:${token}`, JSON.stringify({ userId: userId.toLowerCase(), email: email.toLowerCase() }), 'EX', 60 * 60 * 24 * 30);
+
+      await redis.disconnect();
 
       return res.status(201).json({
         message: 'Registration successful!',
@@ -65,26 +83,29 @@ export default async function handler(req, res) {
       });
     }
 
-    // ===================== LOGIN =====================
     if (action === 'login') {
       const { userId, password } = req.body;
-
       if (!userId || !password) {
         return res.status(400).json({ error: 'User ID and password required' });
       }
 
-      const user = await kv.get(`user:${userId.toLowerCase()}`);
-      if (!user) {
+      const raw = await redis.get(`user:${userId.toLowerCase()}`);
+      if (!raw) {
+        await redis.disconnect();
         return res.status(401).json({ error: 'User ID not found' });
       }
 
+      const user = JSON.parse(raw);
       if (user.password !== password) {
+        await redis.disconnect();
         return res.status(401).json({ error: 'Wrong password' });
       }
 
-      // Create session token (30 days)
+      const crypto = await import('crypto');
       const token = crypto.randomBytes(32).toString('hex');
-      await kv.set(`session:${token}`, { userId: user.userId, email: user.email }, { ex: 60 * 60 * 24 * 30 });
+      await redis.set(`session:${token}`, JSON.stringify({ userId: user.userId, email: user.email }), 'EX', 60 * 60 * 24 * 30);
+
+      await redis.disconnect();
 
       return res.status(200).json({
         message: 'Login successful!',
@@ -94,64 +115,30 @@ export default async function handler(req, res) {
       });
     }
 
-    // ===================== CHECK SESSION =====================
     if (action === 'check') {
       const { token } = req.body;
-
       if (!token) {
+        await redis.disconnect();
         return res.status(400).json({ error: 'No token provided' });
       }
 
-      const session = await kv.get(`session:${token}`);
-      if (!session) {
+      const raw = await redis.get(`session:${token}`);
+      if (!raw) {
+        await redis.disconnect();
         return res.status(401).json({ error: 'Session expired. Please login again.' });
       }
 
-      return res.status(200).json({
-        valid: true,
-        userId: session.userId,
-        email: session.email
-      });
+      const session = JSON.parse(raw);
+      await redis.disconnect();
+
+      return res.status(200).json({ valid: true, userId: session.userId, email: session.email });
     }
 
-    // ===================== FORGOT PASSWORD =====================
     if (action === 'forgot') {
       const { userId, email } = req.body;
-
       if (!userId || !email) {
+        await redis.disconnect();
         return res.status(400).json({ error: 'Both User ID and Email are required' });
       }
 
-      const user = await kv.get(`user:${userId.toLowerCase()}`);
-      if (!user) {
-        return res.status(404).json({ error: 'No account found with this User ID' });
-      }
-
-      if (user.email !== email.toLowerCase()) {
-        return res.status(404).json({ error: 'Email does not match this User ID' });
-      }
-
-      return res.status(200).json({
-        message: 'Account found!',
-        password: user.password,
-        userId: user.userId,
-        email: user.email
-      });
-    }
-
-    // ===================== LOGOUT =====================
-    if (action === 'logout') {
-      const { token } = req.body;
-      if (token) {
-        await kv.del(`session:${token}`);
-      }
-      return res.status(200).json({ message: 'Logged out successfully' });
-    }
-
-    return res.status(400).json({ error: 'Invalid action' });
-
-  } catch (err) {
-    console.error('Auth API error:', err);
-    return res.status(500).json({ error: 'Server error. Please try again.' });
-  }
-}
+      
