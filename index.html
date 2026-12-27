@@ -67,15 +67,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .data-log-item{background:linear-gradient(145deg,#0d1f3c,#0a1628);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px;font-size:.78rem}
 .data-log-item .dl-date{color:var(--blue2);font-weight:600}.data-log-item .dl-amount{color:var(--text);margin-left:8px}.data-log-item .dl-total{color:var(--muted);font-size:.7rem}
 .data-empty{color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0}
-.waiting-banner{background:var(--blue-glow);border:1px solid rgba(37,99,235,.3);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:16px;color:var(--blue2)}
-.waiting-banner .wb-title{font-size:.9rem;font-weight:700}.waiting-banner .wb-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
-.countdown-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(6,14,31,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:10;display:flex;align-items:center;justify-content:center;border-radius:12px}
-.countdown-box{text-align:center}
-.countdown-box .cb-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:3px;margin-bottom:12px;font-weight:600}
-.countdown-box .cb-time{font-size:3.5rem;font-weight:800;color:var(--blue2);font-family:monospace;letter-spacing:3px;text-shadow:0 0 30px rgba(59,130,246,.4)}
-.countdown-box .cb-unit{font-size:.9rem;color:var(--blue);margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:2px}
-.countdown-box .cb-start{font-size:.75rem;color:var(--muted);margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
-.grid-container{position:relative;padding:16px 20px;max-width:1400px;margin:0 auto;flex:1;min-height:60vh}
+.grid-container{padding:16px 20px;max-width:1400px;margin:0 auto;flex:1}
 .grid-title{text-align:center;font-size:.72rem;color:var(--muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:2px;font-weight:600}
 .filter-bar{display:flex;justify-content:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
 .filter-bar input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:.8rem;width:140px;outline:none}.filter-bar input:focus{border-color:var(--blue)}
@@ -100,235 +92,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </head>
 <body>
 
-<!-- LOADING -->
-<div class="loading-overlay" id="loadingOverlay">
-  <div class="spinner"></div>
-  <div class="loading-text" id="loadingText">Loading...</div>
-</div>
-
-<!-- CONFIRM MODAL -->
-<div class="modal-overlay" id="confirmModal">
-  <div class="modal-box">
-    <h3>Delete Survey?</h3>
-    <p>This will permanently delete your complete survey and all saved data. This action cannot be undone.</p>
-    <div class="modal-btns">
-      <button class="hbtn" style="color:var(--muted)" onclick="closeModal()">Cancel</button>
-      <button class="hbtn hbtn-delete" onclick="confirmDeleteSurvey()">Delete</button>
-    </div>
-  </div>
-</div>
-
-<!-- DATA PANEL OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text" id="loadingText">Loading...</div></div>
+<div class="modal-overlay" id="confirmModal"><div class="modal-box"><h3>Delete Survey?</h3><p>This will permanently delete your complete survey and all saved data. This action cannot be undone.</p><div class="modal-btns"><button class="hbtn" style="color:var(--muted)" onclick="closeModal()">Cancel</button><button class="hbtn hbtn-delete" onclick="confirmDeleteSurvey()">Delete</button></div></div></div>
 <div class="data-panel-overlay" id="dataOverlay" onclick="toggleDataPanel()"></div>
+<div class="data-panel" id="dataPanel"><div class="data-panel-header"><h2><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>Survey Details</h2><button class="data-panel-close" onclick="toggleDataPanel()"><svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div id="dataPanelContent"></div></div>
 
-<!-- DATA PANEL -->
-<div class="data-panel" id="dataPanel">
-  <div class="data-panel-header">
-    <h2>
-      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-      Survey Details
-    </h2>
-    <button class="data-panel-close" onclick="toggleDataPanel()">
-      <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-  </div>
-  <div id="dataPanelContent"></div>
-</div>
+<div class="screen auth-screen active" id="screenLogin"><div class="auth-card"><h1><svg class="icon icon-lg" style="vertical-align:middle;margin-right:6px" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Money Chart</h1><div class="subtitle">Sign in to your account</div><div class="auth-error" id="loginError"></div><div class="form-group"><label>User ID</label><input type="text" id="loginUserId" placeholder="Enter your user ID" autocomplete="username"></div><div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password"></div><button class="auth-btn auth-btn-primary" onclick="doLogin()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>Sign In</button><div class="auth-links">No account? <a onclick="showScreen('screenRegister')">Create one</a><br><br><a onclick="showScreen('screenForgot')">Forgot password?</a></div></div></div>
 
-<!-- SCREEN: LOGIN -->
-<div class="screen auth-screen active" id="screenLogin">
-  <div class="auth-card">
-    <h1>
-      <svg class="icon icon-lg" style="vertical-align:middle;margin-right:6px" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-      Money Chart
-    </h1>
-    <div class="subtitle">Sign in to your account</div>
-    <div class="auth-error" id="loginError"></div>
-    <div class="form-group">
-      <label>User ID</label>
-      <input type="text" id="loginUserId" placeholder="Enter your user ID" autocomplete="username">
-    </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
-    </div>
-    <button class="auth-btn auth-btn-primary" onclick="doLogin()">
-      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-      Sign In
-    </button>
-    <div class="auth-links">
-      No account? <a onclick="showScreen('screenRegister')">Create one</a><br><br>
-      <a onclick="showScreen('screenForgot')">Forgot password?</a>
-    </div>
-  </div>
-</div>
+<div class="screen auth-screen" id="screenRegister"><div class="auth-card"><h1><svg class="icon icon-lg" style="vertical-align:middle;margin-right:6px" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Create Account</h1><div class="subtitle">Register to start tracking</div><div class="auth-error" id="registerError"></div><div class="form-group"><label>User ID</label><input type="text" id="regUserId" placeholder="Unique ID (min 3 chars)" autocomplete="username"></div><div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="yourname@gmail.com" autocomplete="email"></div><div class="form-group"><label>Password</label><input type="password" id="regPassword" placeholder="Min 4 characters" autocomplete="new-password"></div><button class="auth-btn auth-btn-primary" onclick="doRegister()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Create Account</button><div class="auth-links">Already have an account? <a onclick="showScreen('screenLogin')">Sign in</a></div></div></div>
 
-<!-- SCREEN: REGISTER -->
-<div class="screen auth-screen" id="screenRegister">
-  <div class="auth-card">
-    <h1>
-      <svg class="icon icon-lg" style="vertical-align:middle;margin-right:6px" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-      Create Account
-    </h1>
-    <div class="subtitle">Register to start tracking</div>
-    <div class="auth-error" id="registerError"></div>
-    <div class="form-group">
-      <label>User ID</label>
-      <input type="text" id="regUserId" placeholder="Unique ID (min 3 chars)" autocomplete="username">
-    </div>
-    <div class="form-group">
-      <label>Email</label>
-      <input type="email" id="regEmail" placeholder="yourname@gmail.com" autocomplete="email">
-    </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="regPassword" placeholder="Min 4 characters" autocomplete="new-password">
-    </div>
-    <button class="auth-btn auth-btn-primary" onclick="doRegister()">
-      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-      Create Account
-    </button>
-    <div class="auth-links">
-      Already have an account? <a onclick="showScreen('screenLogin')">Sign in</a>
-    </div>
-  </div>
-</div>
+<div class="screen auth-screen" id="screenForgot"><div class="auth-card"><h1><svg class="icon icon-lg" style="vertical-align:middle;margin-right:6px" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Recover Password</h1><div class="subtitle">Enter your User ID and Email</div><div class="auth-error" id="forgotError"></div><div class="password-reveal" id="passwordReveal"><div style="font-size:.78rem;color:var(--muted)">Your password:</div><div class="pw" id="revealedPassword"></div></div><div class="form-group"><label>User ID</label><input type="text" id="forgotUserId" placeholder="Enter your user ID"></div><div class="form-group"><label>Email</label><input type="email" id="forgotEmail" placeholder="Enter registered email"></div><button class="auth-btn auth-btn-primary" onclick="doForgot()"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Recover Password</button><div class="auth-links"><a onclick="showScreen('screenLogin')">Back to sign in</a></div></div></div>
 
-<!-- SCREEN: FORGOT PASSWORD -->
-<div class="screen auth-screen" id="screenForgot">
-  <div class="auth-card">
-    <h1>
-      <svg class="icon icon-lg" style="vertical-align:middle;margin-right:6px" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      Recover Password
-    </h1>
-    <div class="subtitle">Enter your User ID and Email</div>
-    <div class="auth-error" id="forgotError"></div>
-    <div class="password-reveal" id="passwordReveal">
-      <div style="font-size:.78rem;color:var(--muted)">Your password:</div>
-      <div class="pw" id="revealedPassword"></div>
-    </div>
-    <div class="form-group">
-      <label>User ID</label>
-      <input type="text" id="forgotUserId" placeholder="Enter your user ID">
-    </div>
-    <div class="form-group">
-      <label>Email</label>
-      <input type="email" id="forgotEmail" placeholder="Enter registered email">
-    </div>
-    <button class="auth-btn auth-btn-primary" onclick="doForgot()">
-      <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      Recover Password
-    </button>
-    <div class="auth-links">
-      <a onclick="showScreen('screenLogin')">Back to sign in</a>
-    </div>
-  </div>
-</div>
+<div class="screen setup-screen" id="screenSetup"><div class="setup-card"><h2>Start New Survey</h2><div class="subtitle">Choose your saving challenge period</div><div class="user-badge">Signed in as <span id="setupUserId"></span></div><div class="form-group"><label>Start Date</label><input type="date" id="surveyStartDate"></div><div class="form-group"><label>Duration</label></div><div class="duration-options"><div class="duration-option" data-days="30" data-label="1 Month" onclick="selectDuration(this)"><div class="dur-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="dur-label">1 Month</div><div class="dur-days">30 days</div></div><div class="duration-option" data-days="182" data-label="6 Months" onclick="selectDuration(this)"><div class="dur-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="18"/><line x1="12" y1="14" x2="12" y2="18"/></svg></div><div class="dur-label">6 Months</div><div class="dur-days">182 days</div></div><div class="duration-option selected" data-days="365" data-label="1 Year" onclick="selectDuration(this)"><div class="dur-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="dur-label">1 Year</div><div class="dur-days">365 days</div></div></div><button class="auth-btn auth-btn-primary" onclick="startSurvey()"><svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Start Survey</button><div class="logout-link"><a onclick="doLogout()">Sign out</a></div></div></div>
 
-<!-- SCREEN: SURVEY SETUP -->
-<div class="screen setup-screen" id="screenSetup">
-  <div class="setup-card">
-    <h2>Start New Survey</h2>
-    <div class="subtitle">Choose your saving challenge period</div>
-    <div class="user-badge">Signed in as <span id="setupUserId"></span></div>
-    <div class="form-group">
-      <label>Start Date</label>
-      <input type="date" id="surveyStartDate">
-    </div>
-    <div class="form-group">
-      <label>Duration</label>
-    </div>
-    <div class="duration-options">
-      <div class="duration-option" data-days="30" data-label="1 Month" onclick="selectDuration(this)">
-        <div class="dur-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-        <div class="dur-label">1 Month</div>
-        <div class="dur-days">30 days</div>
-      </div>
-      <div class="duration-option" data-days="182" data-label="6 Months" onclick="selectDuration(this)">
-        <div class="dur-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="18"/><line x1="12" y1="14" x2="12" y2="18"/></svg></div>
-        <div class="dur-label">6 Months</div>
-        <div class="dur-days">182 days</div>
-      </div>
-      <div class="duration-option selected" data-days="365" data-label="1 Year" onclick="selectDuration(this)">
-        <div class="dur-icon"><svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-        <div class="dur-label">1 Year</div>
-        <div class="dur-days">365 days</div>
-      </div>
-    </div>
-    <button class="auth-btn auth-btn-primary" onclick="startSurvey()">
-      <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      Start Survey
-    </button>
-    <div class="logout-link">
-      <a onclick="doLogout()">Sign out</a>
-    </div>
-  </div>
-</div>
+<div class="screen chart-screen" id="screenChart"><div class="header"><div class="header-top"><h1><svg class="icon logo-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Money Collecting Chart</h1><button class="data-btn" onclick="toggleDataPanel()" title="View Details"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg><span class="badge" id="dataBadge">!</span></button></div><div class="progress-section"><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div><div class="progress-text" id="progressText">0 / 0 boxes cut (0%)</div></div><div class="header-actions"><button class="hbtn hbtn-export" onclick="exportData()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button><button class="hbtn hbtn-delete" onclick="openDeleteModal()"><svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete</button><button class="hbtn hbtn-logout" onclick="doLogout()"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</button></div></div><div class="grid-container"><div class="grid-title">Tap a number to mark the amount you added</div><div class="filter-bar"><input type="number" id="searchNum" placeholder="Jump to #" min="1" oninput="jumpToNumber()"><select id="filterSelect" onchange="filterGrid()"><option value="all">Show All</option><option value="crossed">Cut Only</option><option value="uncrossed">Remaining</option></select></div><div class="number-grid" id="numberGrid"></div></div></div>
 
-<!-- SCREEN: CHART -->
-<div class="screen chart-screen" id="screenChart">
-  <div class="header">
-    <div class="header-top">
-      <h1>
-        <svg class="icon logo-icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-        Money Collecting Chart
-      </h1>
-      <button class="data-btn" onclick="toggleDataPanel()" title="View Details">
-        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-        <span class="badge" id="dataBadge">!</span>
-      </button>
-    </div>
-
-    <div class="progress-section">
-      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-      <div class="progress-text" id="progressText">0 / 0 boxes cut (0%)</div>
-    </div>
-
-    <div class="header-actions">
-      <button class="hbtn hbtn-export" onclick="exportData()">
-        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Export
-      </button>
-      <button class="hbtn hbtn-delete" onclick="openDeleteModal()">
-        <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-        Delete
-      </button>
-      <button class="hbtn hbtn-logout" onclick="doLogout()">
-        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        Sign Out
-      </button>
-    </div>
-  </div>
-
-  <div class="grid-container">
-    <div class="countdown-overlay" id="countdownOverlay" style="display:none">
-      <div class="countdown-box">
-        <div class="cb-label">Survey Starts In</div>
-        <div class="cb-time" id="countdownTime">--</div>
-        <div class="cb-unit" id="countdownUnit"></div>
-        <div class="cb-start" id="countdownStart"></div>
-      </div>
-    </div>
-    <div class="grid-title" id="gridTitle">Tap a number to mark the amount you added</div>
-    <div class="filter-bar">
-      <input type="number" id="searchNum" placeholder="Jump to #" min="1" oninput="jumpToNumber()">
-      <select id="filterSelect" onchange="filterGrid()">
-        <option value="all">Show All</option>
-        <option value="crossed">Cut Only</option>
-        <option value="uncrossed">Remaining</option>
-      </select>
-    </div>
-    <div class="number-grid" id="numberGrid"></div>
-  </div>
-</div>
-
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script>
-// STATE
 let authToken=null,currentUser=null,crossedNumbers=new Set(),activityLog={},surveyConfig=null,saveTimeout=null;
-
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function formatDate(ds){const d=new Date(ds+'T00:00:00');return d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})}
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
@@ -337,133 +119,32 @@ function hideLoading(){document.getElementById('loadingOverlay').classList.remov
 function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function showError(id,m){const e=document.getElementById(id);e.textContent=m;e.classList.add('show')}
 function hideError(id){document.getElementById(id).classList.remove('show')}
+async function apiCall(ep,body){const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d}
 
-async function apiCall(ep,body){
-  const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error||'Request failed');
-  return d;
-}
+async function doRegister(){hideError('registerError');const u=document.getElementById('regUserId').value.trim(),e=document.getElementById('regEmail').value.trim(),p=document.getElementById('regPassword').value;if(!u||!e||!p){showError('registerError','All fields required');return}if(u.length<3){showError('registerError','User ID min 3 characters');return}if(!e.toLowerCase().endsWith('@gmail.com')){showError('registerError','Email must be @gmail.com');return}if(p.length<4){showError('registerError','Password min 4 characters');return}showLoading('Creating account...');try{const d=await apiCall('/api/auth',{action:'register',userId:u,email:e,password:p});authToken=d.token;currentUser={userId:d.userId,email:d.email};localStorage.setItem('mc_token',d.token);localStorage.setItem('mc_user',JSON.stringify(currentUser));hideLoading();showToast('Account created');loadChartData()}catch(e){hideLoading();showError('registerError',e.message)}}
 
-async function doRegister(){
-  hideError('registerError');
-  const u=document.getElementById('regUserId').value.trim(),e=document.getElementById('regEmail').value.trim(),p=document.getElementById('regPassword').value;
-  if(!u||!e||!p){showError('registerError','All fields required');return}
-  if(u.length<3){showError('registerError','User ID min 3 characters');return}
-  if(!e.toLowerCase().endsWith('@gmail.com')){showError('registerError','Email must be @gmail.com');return}
-  if(p.length<4){showError('registerError','Password min 4 characters');return}
-  showLoading('Creating account...');
-  try{const d=await apiCall('/api/auth',{action:'register',userId:u,email:e,password:p});authToken=d.token;currentUser={userId:d.userId,email:d.email};localStorage.setItem('mc_token',d.token);localStorage.setItem('mc_user',JSON.stringify(currentUser));hideLoading();showToast('Account created');loadChartData()}catch(e){hideLoading();showError('registerError',e.message)}
-}
+async function doLogin(){hideError('loginError');const u=document.getElementById('loginUserId').value.trim(),p=document.getElementById('loginPassword').value;if(!u||!p){showError('loginError','User ID and password required');return}showLoading('Signing in...');try{const d=await apiCall('/api/auth',{action:'login',userId:u,password:p});authToken=d.token;currentUser={userId:d.userId,email:d.email};localStorage.setItem('mc_token',d.token);localStorage.setItem('mc_user',JSON.stringify(currentUser));hideLoading();showToast('Welcome back');loadChartData()}catch(e){hideLoading();showError('loginError',e.message)}}
 
-async function doLogin(){
-  hideError('loginError');
-  const u=document.getElementById('loginUserId').value.trim(),p=document.getElementById('loginPassword').value;
-  if(!u||!p){showError('loginError','User ID and password required');return}
-  showLoading('Signing in...');
-  try{const d=await apiCall('/api/auth',{action:'login',userId:u,password:p});authToken=d.token;currentUser={userId:d.userId,email:d.email};localStorage.setItem('mc_token',d.token);localStorage.setItem('mc_user',JSON.stringify(currentUser));hideLoading();showToast('Welcome back');loadChartData()}catch(e){hideLoading();showError('loginError',e.message)}
-}
+async function doForgot(){hideError('forgotError');document.getElementById('passwordReveal').classList.remove('show');const u=document.getElementById('forgotUserId').value.trim(),e=document.getElementById('forgotEmail').value.trim();if(!u||!e){showError('forgotError','Both fields required');return}showLoading('Looking up...');try{const d=await apiCall('/api/auth',{action:'forgot',userId:u,email:e});hideLoading();document.getElementById('revealedPassword').textContent=d.password;document.getElementById('passwordReveal').classList.add('show')}catch(e){hideLoading();showError('forgotError',e.message)}}
 
-async function doForgot(){
-  hideError('forgotError');document.getElementById('passwordReveal').classList.remove('show');
-  const u=document.getElementById('forgotUserId').value.trim(),e=document.getElementById('forgotEmail').value.trim();
-  if(!u||!e){showError('forgotError','Both fields required');return}
-  showLoading('Looking up...');
-  try{const d=await apiCall('/api/auth',{action:'forgot',userId:u,email:e});hideLoading();document.getElementById('revealedPassword').textContent=d.password;document.getElementById('passwordReveal').classList.add('show')}catch(e){hideLoading();showError('forgotError',e.message)}
-}
+async function doLogout(){showLoading('Signing out...');try{if(authToken)await apiCall('/api/auth',{action:'logout',token:authToken})}catch(e){}authToken=null;currentUser=null;crossedNumbers=new Set();activityLog={};surveyConfig=null;localStorage.removeItem('mc_token');localStorage.removeItem('mc_user');hideLoading();showScreen('screenLogin');showToast('Signed out');document.getElementById('loginUserId').value='';document.getElementById('loginPassword').value=''}
 
-async function doLogout(){
-  showLoading('Signing out...');
-  try{if(authToken)await apiCall('/api/auth',{action:'logout',token:authToken})}catch(e){}
-  authToken=null;currentUser=null;crossedNumbers=new Set();activityLog={};surveyConfig=null;
-  localStorage.removeItem('mc_token');localStorage.removeItem('mc_user');
-  hideLoading();showScreen('screenLogin');showToast('Signed out');
-  document.getElementById('loginUserId').value='';document.getElementById('loginPassword').value='';
-}
+async function checkCachedSession(){const t=localStorage.getItem('mc_token'),u=localStorage.getItem('mc_user');if(!t||!u)return false;try{const d=await apiCall('/api/auth',{action:'check',token:t});if(d.valid){authToken=t;currentUser=JSON.parse(u);return true}}catch(e){}localStorage.removeItem('mc_token');localStorage.removeItem('mc_user');return false}
 
-async function checkCachedSession(){
-  const t=localStorage.getItem('mc_token'),u=localStorage.getItem('mc_user');
-  if(!t||!u)return false;
-  try{const d=await apiCall('/api/auth',{action:'check',token:t});if(d.valid){authToken=t;currentUser=JSON.parse(u);return true}}catch(e){}
-  localStorage.removeItem('mc_token');localStorage.removeItem('mc_user');return false;
-}
-
-async function loadChartData(){
-  showLoading('Loading data...');
-  try{const d=await apiCall('/api/data',{action:'load',token:authToken});hideLoading();if(d.chartData&&d.chartData.survey){surveyConfig=d.chartData.survey;crossedNumbers=new Set(d.chartData.crossed||[]);activityLog=d.chartData.log||{};showChartScreen()}else{showSetupScreen()}}catch(e){hideLoading();if(e.message.includes('Session')||e.message.includes('authenticated')){showToast('Session expired');localStorage.removeItem('mc_token');localStorage.removeItem('mc_user');showScreen('screenLogin')}else{showToast('Error loading data')}}
-}
+async function loadChartData(){showLoading('Loading data...');try{const d=await apiCall('/api/data',{action:'load',token:authToken});hideLoading();if(d.chartData&&d.chartData.survey){surveyConfig=d.chartData.survey;crossedNumbers=new Set(d.chartData.crossed||[]);activityLog=d.chartData.log||{};showChartScreen()}else{showSetupScreen()}}catch(e){hideLoading();if(e.message.includes('Session')||e.message.includes('authenticated')){showToast('Session expired');localStorage.removeItem('mc_token');localStorage.removeItem('mc_user');showScreen('screenLogin')}else{showToast('Error loading data')}}}
 
 function showSetupScreen(){document.getElementById('setupUserId').textContent=currentUser.userId;document.getElementById('surveyStartDate').value=todayStr();showScreen('screenSetup')}
 let selectedDuration={days:365,label:'1 Year'};
 function selectDuration(el){document.querySelectorAll('.duration-option').forEach(d=>d.classList.remove('selected'));el.classList.add('selected');selectedDuration={days:parseInt(el.dataset.days),label:el.dataset.label}}
 
-async function startSurvey(){
-  const sd=document.getElementById('surveyStartDate').value;
-  if(!sd){showToast('Select a start date');return}
-  surveyConfig={startDate:sd,duration:selectedDuration.days,totalDays:selectedDuration.days,label:selectedDuration.label};
-  crossedNumbers=new Set();activityLog={};
-  showLoading('Starting...');
-  try{await saveChartData();hideLoading();showToast('Survey started');showChartScreen()}catch(e){hideLoading();showToast('Error: '+e.message)}
-}
+async function startSurvey(){const sd=document.getElementById('surveyStartDate').value;if(!sd){showToast('Select a start date');return}surveyConfig={startDate:sd,duration:selectedDuration.days,totalDays:selectedDuration.days,label:selectedDuration.label};crossedNumbers=new Set();activityLog={};showLoading('Starting...');try{await saveChartData();hideLoading();showToast('Survey started');showChartScreen()}catch(e){hideLoading();showToast('Error: '+e.message)}}
 
-function showChartScreen(){
-  buildGrid();updateStats();updateNotif();
-  const overlay=document.getElementById('countdownOverlay');
-  const gridTitle=document.getElementById('gridTitle');
-  const filterBar=document.querySelector('.filter-bar');
-  if(!isSurveyActive()){
-    overlay.style.display='flex';
-    gridTitle.style.display='none';
-    if(filterBar)filterBar.style.display='none';
-    document.getElementById('countdownStart').textContent='Starts: '+formatDate(surveyConfig.startDate);
-    updateCountdown();
-    if(!window._countdownInterval)window._countdownInterval=setInterval(()=>{updateCountdown();updateStats()},30000);
-    document.querySelectorAll('.num-cell.crossed').forEach(c=>{c.style.visibility='hidden'});
-  }else{
-    overlay.style.display='none';
-    gridTitle.style.display='';
-    if(filterBar)filterBar.style.display='';
-    if(window._countdownInterval){clearInterval(window._countdownInterval);window._countdownInterval=null}
-    document.querySelectorAll('.num-cell').forEach(c=>{c.style.visibility=''});
-  }
-  showScreen('screenChart');
-}
-
-function updateCountdown(){
-  const start=new Date(surveyConfig.startDate+'T00:00:00');
-  const now=new Date();
-  let diffMs=start-now;
-  if(diffMs<=0){showChartScreen();return}
-  const totalHours=Math.floor(diffMs/(1000*60*60));
-  const totalDays=Math.floor(totalHours/24);
-  const el=document.getElementById('countdownTime');
-  const unitEl=document.getElementById('countdownUnit');
-  if(totalHours>=100){
-    const remainingHours=totalHours%24;
-    el.textContent=totalDays+'d '+remainingHours+'h';
-    unitEl.textContent='Days Remaining';
-  }else{
-    const mins=Math.floor((diffMs%(1000*60*60))/(1000*60));
-    el.textContent=totalHours+'h '+mins+'m';
-    unitEl.textContent='Hours Remaining';
-  }
-}
+function showChartScreen(){buildGrid();updateStats();updateNotif();showScreen('screenChart')}
 function getEndDate(){const r=surveyConfig.totalDays-crossedNumbers.size;if(r<=0)return todayStr();const e=new Date();e.setDate(e.getDate()+r);return e.getFullYear()+'-'+String(e.getMonth()+1).padStart(2,'0')+'-'+String(e.getDate()).padStart(2,'0')}
 
 function buildGrid(){const g=document.getElementById('numberGrid');g.innerHTML='';for(let i=1;i<=surveyConfig.totalDays;i++){const c=document.createElement('div');c.className='num-cell'+(crossedNumbers.has(i)?' crossed':'');c.textContent=i;c.dataset.num=i;c.id='cell-'+i;c.addEventListener('click',()=>toggleNumber(i));g.appendChild(c)}}
 
-function isSurveyActive(){
-  const today=todayStr();
-  return today>=surveyConfig.startDate;
-}
-
-function toggleNumber(num){
-  if(!isSurveyActive()){showToast('Survey has not started yet!');return}
-  const today=todayStr();
-  if(crossedNumbers.has(num)){crossedNumbers.delete(num);if(activityLog[today]){activityLog[today]=activityLog[today].filter(n=>n!==num);if(!activityLog[today].length)delete activityLog[today]}showToast('Removed Rs'+num)}
-  else{crossedNumbers.add(num);if(!activityLog[today])activityLog[today]=[];activityLog[today].push(num);showToast('Added Rs'+num)}
-  const c=document.getElementById('cell-'+num);if(c)c.classList.toggle('crossed');updateStats();updateNotif();debouncedSave();
-}
+function toggleNumber(num){const today=todayStr();if(crossedNumbers.has(num)){crossedNumbers.delete(num);if(activityLog[today]){activityLog[today]=activityLog[today].filter(n=>n!==num);if(!activityLog[today].length)delete activityLog[today]}showToast('Removed Rs'+num)}else{crossedNumbers.add(num);if(!activityLog[today])activityLog[today]=[];activityLog[today].push(num);showToast('Added Rs'+num)}const c=document.getElementById('cell-'+num);if(c)c.classList.toggle('crossed');updateStats();updateNotif();debouncedSave()}
 
 function debouncedSave(){clearTimeout(saveTimeout);saveTimeout=setTimeout(()=>saveChartData(),1500)}
 async function saveChartData(){if(!authToken)return;try{await apiCall('/api/data',{action:'save',token:authToken,chartData:{crossed:[...crossedNumbers],log:activityLog,survey:surveyConfig}})}catch(e){console.error('Save error',e)}}
@@ -472,47 +153,14 @@ function updateStats(){const total=[...crossedNumbers].reduce((s,n)=>s+n,0);cons
 
 function toggleDataPanel(){const p=document.getElementById('dataPanel'),o=document.getElementById('dataOverlay');if(p.classList.contains('open')){p.classList.remove('open');o.classList.remove('show')}else{renderDataPanel();p.classList.add('open');o.classList.add('show')}}
 
-function renderDataPanel(){
-  const total=[...crossedNumbers].reduce((s,n)=>s+n,0),boxes=crossedNumbers.size,rem=surveyConfig.totalDays-boxes,endDate=getEndDate();
-  const el=document.getElementById('dataPanelContent');
-  let html='';
-  html+='<div class="data-stat"><div class="ds-label">Total Balance</div><div class="ds-value blue">Rs '+total.toLocaleString()+'</div></div>';
-  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
-  html+='<div class="data-stat"><div class="ds-label">Boxes Cut</div><div class="ds-value green">'+boxes+'</div></div>';
-  html+='<div class="data-stat"><div class="ds-label">Remaining</div><div class="ds-value red">'+Math.max(0,rem)+'</div></div>';
-  html+='</div>';
-  html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
-  html+='<div class="data-stat"><div class="ds-label">Start Date</div><div class="ds-value" style="font-size:.9rem">'+formatDate(surveyConfig.startDate)+'</div></div>';
-  html+='<div class="data-stat"><div class="ds-label">End Date</div><div class="ds-value" style="font-size:.9rem;color:#f59e0b">'+formatDate(endDate)+'</div></div>';
-  html+='</div>';
-  html+='<div class="data-stat"><div class="ds-label">Duration</div><div class="ds-value" style="font-size:.95rem">'+surveyConfig.label+' ('+surveyConfig.totalDays+' days)</div></div>';
-  html+='<div class="data-stat"><div class="ds-label">User</div><div class="ds-value" style="font-size:.9rem">'+currentUser.userId+'</div></div>';
-  const dates=Object.keys(activityLog).sort();
-  if(dates.length>0){html+='<div class="data-section-title">Activity Log</div>';dates.slice().reverse().forEach(ds=>{const a=activityLog[ds],sum=a.reduce((s,n)=>s+n,0);html+='<div class="data-log-item"><span class="dl-date">'+formatDate(ds)+'</span><span class="dl-amount">Rs '+a.join(' + Rs ')+'</span><div class="dl-total">Day total: Rs '+sum+'</div></div>'})}
-  else{html+='<div class="data-section-title">Activity Log</div><div class="data-empty">No activity yet. Tap a number to start.</div>'}
-  const today=todayStr(),startDate=new Date(surveyConfig.startDate+'T00:00:00'),todayDate=new Date(today+'T00:00:00'),daysPassed=Math.max(0,Math.round((todayDate-startDate)/(1000*60*60*24))+1),missing=Math.max(0,daysPassed-boxes);
-  html+='<div class="data-section-title">Status</div>';
-  if(missing>0){html+='<div class="data-stat" style="border-color:rgba(220,38,38,.3)"><div class="ds-label">Missing Days</div><div class="ds-value red">'+missing+' day'+(missing>1?'s':'')+' behind</div><div style="font-size:.72rem;color:var(--muted);margin-top:4px">Cut '+missing+' more box'+(missing>1?'es':'')+' to catch up</div></div>'}
-  else if(boxes>=surveyConfig.totalDays){html+='<div class="data-stat" style="border-color:rgba(16,185,129,.3)"><div class="ds-label">Status</div><div class="ds-value green">Survey Complete!</div></div>'}
-  else{const ahead=boxes-daysPassed;html+='<div class="data-stat" style="border-color:rgba(37,99,235,.3)"><div class="ds-label">Status</div><div class="ds-value blue">'+(ahead>0?ahead+' boxes ahead':'On track')+'</div></div>'}
-  el.innerHTML=html;
-}
+function renderDataPanel(){const total=[...crossedNumbers].reduce((s,n)=>s+n,0),boxes=crossedNumbers.size,rem=surveyConfig.totalDays-boxes,endDate=getEndDate();const el=document.getElementById('dataPanelContent');let html='';html+='<div class="data-stat"><div class="ds-label">Total Balance</div><div class="ds-value blue">Rs '+total.toLocaleString()+'</div></div>';html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';html+='<div class="data-stat"><div class="ds-label">Boxes Cut</div><div class="ds-value green">'+boxes+'</div></div>';html+='<div class="data-stat"><div class="ds-label">Remaining</div><div class="ds-value red">'+Math.max(0,rem)+'</div></div>';html+='</div>';html+='<div class="data-stat"><div class="ds-label">Duration</div><div class="ds-value" style="font-size:.95rem">'+surveyConfig.label+' ('+surveyConfig.totalDays+' days)</div></div>';html+='<div class="data-stat"><div class="ds-label">User</div><div class="ds-value" style="font-size:.9rem">'+currentUser.userId+'</div></div>';const dates=Object.keys(activityLog).sort();if(dates.length>0){html+='<div class="data-section-title">Activity Log</div>';dates.slice().reverse().forEach(ds=>{const a=activityLog[ds],sum=a.reduce((s,n)=>s+n,0);html+='<div class="data-log-item"><span class="dl-date">'+formatDate(ds)+'</span><span class="dl-amount">Rs '+a.join(' + Rs ')+'</span><div class="dl-total">Day total: Rs '+sum+'</div></div>'})}else{html+='<div class="data-section-title">Activity Log</div><div class="data-empty">No activity yet. Tap a number to start.</div>'}const today=todayStr(),startDate=new Date(surveyConfig.startDate+'T00:00:00'),todayDate=new Date(today+'T00:00:00'),daysPassed=Math.max(0,Math.round((todayDate-startDate)/(1000*60*60*24))+1),missing=Math.max(0,daysPassed-boxes);html+='<div class="data-section-title">Status</div>';if(missing>0){html+='<div class="data-stat" style="border-color:rgba(220,38,38,.3)"><div class="ds-label">Missing Days</div><div class="ds-value red">'+missing+' day'+(missing>1?'s':'')+' behind</div><div style="font-size:.72rem;color:var(--muted);margin-top:4px">Cut '+missing+' more box'+(missing>1?'es':'')+' to catch up</div></div>'}else if(boxes>=surveyConfig.totalDays){html+='<div class="data-stat" style="border-color:rgba(16,185,129,.3)"><div class="ds-label">Status</div><div class="ds-value green">Survey Complete!</div></div>'}else{const ahead=boxes-daysPassed;html+='<div class="data-stat" style="border-color:rgba(37,99,235,.3)"><div class="ds-label">Status</div><div class="ds-value blue">'+(ahead>0?ahead+' boxes ahead':'On track')+'</div></div>'}el.innerHTML=html}
 
-function updateNotif(){
-  const badge=document.getElementById('dataBadge'),today=todayStr(),startDate=new Date(surveyConfig.startDate+'T00:00:00'),todayDate=new Date(today+'T00:00:00'),daysPassed=Math.max(0,Math.round((todayDate-startDate)/(1000*60*60*24))+1),boxes=crossedNumbers.size,missing=Math.max(0,daysPassed-boxes);
-  if(missing>0){badge.textContent=missing>9?'9+':missing;badge.classList.add('show')}else{badge.classList.remove('show')}
-}
+function updateNotif(){const badge=document.getElementById('dataBadge'),today=todayStr(),startDate=new Date(surveyConfig.startDate+'T00:00:00'),todayDate=new Date(today+'T00:00:00'),daysPassed=Math.max(0,Math.round((todayDate-startDate)/(1000*60*60*24))+1),boxes=crossedNumbers.size,missing=Math.max(0,daysPassed-boxes);if(missing>0){badge.textContent=missing>9?'9+':missing;badge.classList.add('show')}else{badge.classList.remove('show')}}
 
 function jumpToNumber(){const v=parseInt(document.getElementById('searchNum').value);if(v>=1&&v<=surveyConfig.totalDays){const c=document.getElementById('cell-'+v);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.style.boxShadow='0 0 0 2px var(--blue)';setTimeout(()=>{c.style.boxShadow=''},1500)}}}
 function filterGrid(){const f=document.getElementById('filterSelect').value;document.querySelectorAll('.num-cell').forEach(c=>{const n=parseInt(c.dataset.num),x=crossedNumbers.has(n);if(f==='all')c.style.display='';else if(f==='crossed')c.style.display=x?'':'none';else c.style.display=x?'none':''})}
 
-function exportData(){
-  const sorted=[...crossedNumbers].sort((a,b)=>a-b),total=sorted.reduce((s,n)=>s+n,0);
-  let t='MONEY CHART - '+surveyConfig.label+' SURVEY\nStart: '+formatDate(surveyConfig.startDate)+'\nEnd: '+formatDate(getEndDate())+'\nUser: '+currentUser.userId+'\n================================\nTotal: Rs '+total.toLocaleString()+'\nBoxes: '+crossedNumbers.size+' / '+surveyConfig.totalDays+'\n\nDaily Log:\n';
-  Object.keys(activityLog).sort().forEach(ds=>{const a=activityLog[ds];t+='  '+formatDate(ds)+': Rs '+a.join(' + Rs ')+' = Rs '+a.reduce((s,n)=>s+n,0)+'\n'});
-  t+='\nGrand Total: Rs '+total.toLocaleString()+'\n';
-  const b=new Blob([t],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='money-chart.txt';a.click();showToast('Exported');
-}
+function exportData(){const sorted=[...crossedNumbers].sort((a,b)=>a-b),total=sorted.reduce((s,n)=>s+n,0);let t='MONEY CHART - '+surveyConfig.label+' SURVEY\nStart: '+formatDate(surveyConfig.startDate)+'\nEnd: '+formatDate(getEndDate())+'\nUser: '+currentUser.userId+'\n================================\nTotal: Rs '+total.toLocaleString()+'\nBoxes: '+crossedNumbers.size+' / '+surveyConfig.totalDays+'\n\nDaily Log:\n';Object.keys(activityLog).sort().forEach(ds=>{const a=activityLog[ds];t+='  '+formatDate(ds)+': Rs '+a.join(' + Rs ')+' = Rs '+a.reduce((s,n)=>s+n,0)+'\n'});t+='\nGrand Total: Rs '+total.toLocaleString()+'\n';const b=new Blob([t],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='money-chart.txt';a.click();showToast('Exported')}
 
 function openDeleteModal(){document.getElementById('confirmModal').classList.add('show')}
 function closeModal(){document.getElementById('confirmModal').classList.remove('show')}
@@ -524,5 +172,5 @@ document.addEventListener('click',e=>{const dp=document.getElementById('dataPane
 async function init(){showLoading('Checking session...');const ok=await checkCachedSession();hideLoading();if(ok){showToast('Welcome back');loadChartData()}else{showScreen('screenLogin')}}
 init();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a708bd0b7e428ada',t:'MTc5ODM3ODg0MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a708bd0b7e428ada',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
