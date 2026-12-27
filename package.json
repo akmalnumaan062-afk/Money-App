@@ -1,0 +1,9 @@
+{
+  "name": "money-collecting-chart",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "365 Days Money Collecting Chart with Auth & Cloud Database",
+  "dependencies": {
+    "@vercel/kv": "^2.0.0"
+  }
+}

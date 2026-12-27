@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 Money Collecting Chart</title>
+<meta name="description" content="Track your daily money saving challenge">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --bg: #0f172a;
+    --card-bg: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --crossed-bg: #064e3b;
+    --crossed-text: #6ee7b7;
+    --border: #334155;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --blue: #3b82f6;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ==================== SCREENS ==================== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ==================== AUTH SCREENS ==================== */
+  .auth-screen {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #0f172a 0%, #1a1a2e 50%, #0f172a 100%);
+  }
+
+  .auth-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 28px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .auth-card h1 {
+    text-align: center;
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+    color: var(--primary);
+  }
+
+  .auth-card .subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 24px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--primary);
+  }
+
+  .form-group input::placeholder {
+    color: #475569;
+  }
+
+  .auth-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .auth-btn-primary {
+    background: var(--primary);
+    color: #000;
+  }
+
+  .auth-btn-primary:hover { background: var(--primary-dark); }
+
+  .auth-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .auth-links {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .auth-links a {
+    color: var(--primary);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .auth-links a:hover { text-decoration: underline; }
+
+  .auth-error {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #fca5a5;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .auth-error.show { display: block; }
+
+  .auth-success {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 8px;
+    padding: 14px;
+    color: var(--crossed-text);
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+    display: none;
+    text-align: center;
+  }
+
+  .auth-success.show { display: block; }
+
+  .password-reveal {
+    background: rgba(245, 158, 11, 0.15);
+    border: 2px solid var(--warning);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    margin: 16px 0;
+    display: none;
+  }
+
+  .password-reveal.show { display: block; }
+
+  .password-reveal .pw {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--warning);
+    letter-spacing: 3px;
+    margin: 8px 0;
+    font-family: monospace;
+  }
+
+  /* ==================== SETUP SCREEN ==================== */
+  .setup-screen {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #0f172a 0%, #1a1a2e 50%, #0f172a 100%);
+  }
+
+  .setup-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 28px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .setup-card h2 {
+    text-align: center;
+    color: var(--primary);
+    margin-bottom: 8px;
+    font-size: 1.4rem;
+  }
+
+  .setup-card .subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 24px;
+  }
+
+  .user-badge {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .user-badge span {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .duration-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .duration-option {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .duration-option:hover { border-color: var(--primary); }
+
+  .duration-option.selected {
+    border-color: var(--primary);
+    background: var(--crossed-bg);
+  }
+
+  .duration-option .dur-icon { font-size: 1.5rem; margin-bottom: 4px; }
+  .duration-option .dur-label { font-size: 0.75rem; font-weight: 700; color: var(--text); }
+  .duration-option .dur-days { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+
+  .logout-link {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .logout-link a {
+    color: var(--danger);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  /* ==================== CHART SCREEN ==================== */
+  .chart-screen {
+    flex-direction: column;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+    padding: 16px;
+    text-align: center;
+    border-bottom: 2px solid var(--primary);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header h1 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: var(--primary);
+  }
+
+  .header .survey-info {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .stat-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    text-align: center;
+    min-width: 100px;
+  }
+
+  .stat-box .label {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stat-box .value {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-top: 2px;
+  }
+
+  .stat-box .value.total { color: #fbbf24; font-size: 1.5rem; }
+
+  .date-display {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .date-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 16px;
+    text-align: center;
+  }
+
+  .date-item .d-label {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .date-item .d-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  .date-item.start .d-value { color: var(--primary); }
+  .date-item.end .d-value { color: #fbbf24; }
+
+  .notif-wrapper { position: relative; display: inline-block; }
+
+  .notif-btn {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--danger);
+    color: white;
+    font-size: 0.6rem;
+    font-weight: 700;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .notif-badge.show { display: flex; }
+
+  .notif-panel {
+    position: absolute;
+    top: 50px;
+    right: -20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    width: 280px;
+    max-height: 320px;
+    overflow-y: auto;
+    display: none;
+    z-index: 200;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+
+  .notif-panel.show { display: block; }
+  .notif-panel h3 { font-size: 0.85rem; color: var(--warning); margin-bottom: 8px; }
+
+  .notif-panel .missing-item {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 5px;
+    font-size: 0.78rem;
+    color: #fca5a5;
+    line-height: 1.4;
+  }
+
+  .notif-panel .missing-item .missed-date { font-weight: 700; color: #f87171; }
+
+  .notif-panel .action-needed {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #fbbf24;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .notif-panel .no-issues { color: var(--primary); font-size: 0.82rem; }
+
+  .progress-wrap { max-width: 350px; margin: 8px auto 0; }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #fbbf24);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 3px;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-export {
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+  }
+
+  .btn-delete {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+  }
+
+  .btn-logout {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  .btn:hover { opacity: 0.8; }
+
+  /* ==================== GRID ==================== */
+  .grid-container {
+    padding: 14px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .filter-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-bar input {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-size: 0.8rem;
+    width: 150px;
+    outline: none;
+  }
+
+  .filter-bar input:focus { border-color: var(--primary); }
+
+  .filter-bar select {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-size: 0.8rem;
+    outline: none;
+  }
+
+  .number-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    gap: 5px;
+  }
+
+  .num-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .num-cell:hover { border-color: var(--primary); transform: scale(1.05); }
+  .num-cell:active { transform: scale(0.95); }
+
+  .num-cell.crossed {
+    background: var(--crossed-bg);
+    border-color: var(--primary);
+    color: var(--crossed-text);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  .num-cell.crossed::after {
+    content: '✓';
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    font-size: 0.5rem;
+    color: var(--primary);
+  }
+
+  /* ==================== TOAST ==================== */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--primary);
+    color: #000;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    z-index: 999;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ==================== LOADING ==================== */
+  .loading-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .loading-overlay.show { display: flex; }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text { color: var(--text-muted); font-size: 0.9rem; }
+
+  /* ==================== CONFIRM MODAL ==================== */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9998;
+    padding: 20px;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .modal-box h3 { color: var(--danger); margin-bottom: 12px; font-size: 1.1rem; }
+  .modal-box p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px; line-height: 1.5; }
+
+  .modal-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .modal-btns .btn {
+    padding: 10px 24px;
+    font-size: 0.85rem;
+  }
+
+  .btn-cancel {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .btn-confirm-delete {
+    background: var(--danger);
+    color: white;
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 480px) {
+    .auth-card, .setup-card { padding: 24px 18px; }
+    .header h1 { font-size: 1rem; }
+    .stat-box { min-width: 80px; padding: 6px 10px; }
+    .stat-box .value { font-size: 1.1rem; }
+    .stat-box .value.total { font-size: 1.3rem; }
+    .number-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 4px; }
+    .num-cell { font-size: 0.7rem; border-radius: 8px; }
+    .notif-panel { width: 250px; right: -30px; }
+    .duration-options { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .duration-option { padding: 10px 4px; }
+  }
+
+  @media (min-width: 768px) {
+    .number-grid { grid-template-columns: repeat(20, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOADING OVERLAY ==================== -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Loading...</div>
+</div>
+
+<!-- ==================== CONFIRM MODAL ==================== -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3>🗑️ Delete Survey?</h3>
+    <p>Are you sure you want to delete your complete survey and all its data? This cannot be undone!</p>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-confirm-delete" onclick="confirmDeleteSurvey()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 1: LOGIN ==================== -->
+<div class="screen auth-screen active" id="screenLogin">
+  <div class="auth-card">
+    <h1>💰 Money Chart</h1>
+    <div class="subtitle">Login to your account</div>
+    <div class="auth-error" id="loginError"></div>
+    <div class="form-group">
+      <label>User ID</label>
+      <input type="text" id="loginUserId" placeholder="Enter your user ID" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+    </div>
+    <button class="auth-btn auth-btn-primary" onclick="doLogin()">Login</button>
+    <div class="auth-links">
+      Don't have an account? <a onclick="showScreen('screenRegister')">Register</a><br><br>
+      <a onclick="showScreen('screenForgot')">Forgot Password?</a>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 2: REGISTER ==================== -->
+<div class="screen auth-screen" id="screenRegister">
+  <div class="auth-card">
+    <h1>📝 Register</h1>
+    <div class="subtitle">Create a new account</div>
+    <div class="auth-error" id="registerError"></div>
+    <div class="form-group">
+      <label>User ID</label>
+      <input type="text" id="regUserId" placeholder="Unique user ID (min 3 chars)" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="regEmail" placeholder="yourname@gmail.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="regPassword" placeholder="Min 4 characters" autocomplete="new-password">
+    </div>
+    <button class="auth-btn auth-btn-primary" onclick="doRegister()">Create Account</button>
+    <div class="auth-links">
+      Already have an account? <a onclick="showScreen('screenLogin')">Login</a>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 3: FORGOT PASSWORD ==================== -->
+<div class="screen auth-screen" id="screenForgot">
+  <div class="auth-card">
+    <h1>🔑 Forgot Password</h1>
+    <div class="subtitle">Enter your User ID and Email to recover</div>
+    <div class="auth-error" id="forgotError"></div>
+    <div class="password-reveal" id="passwordReveal">
+      <div style="font-size:0.8rem;color:var(--text-muted);">Your password is:</div>
+      <div class="pw" id="revealedPassword"></div>
+      <div style="font-size:0.75rem;color:var(--text-muted);">Please save it somewhere safe!</div>
+    </div>
+    <div class="form-group">
+      <label>User ID</label>
+      <input type="text" id="forgotUserId" placeholder="Enter your user ID">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="forgotEmail" placeholder="Enter your registered email">
+    </div>
+    <button class="auth-btn auth-btn-primary" onclick="doForgot()">Get Password</button>
+    <div class="auth-links">
+      <a onclick="showScreen('screenLogin')">← Back to Login</a>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 4: SURVEY SETUP ==================== -->
+<div class="screen setup-screen" id="screenSetup">
+  <div class="setup-card">
+    <h2>🚀 Start New Survey</h2>
+    <div class="subtitle">Choose your money saving challenge period</div>
+    <div class="user-badge">Logged in as: <span id="setupUserId"></span></div>
+    <div class="form-group">
+      <label>Start Date</label>
+      <input type="date" id="surveyStartDate">
+    </div>
+    <div class="form-group">
+      <label>Duration</label>
+    </div>
+    <div class="duration-options">
+      <div class="duration-option" data-days="30" data-label="1 Month" onclick="selectDuration(this)">
+        <div class="dur-icon">📅</div>
+        <div class="dur-label">1 Month</div>
+        <div class="dur-days">30 days</div>
+      </div>
+      <div class="duration-option" data-days="182" data-label="6 Months" onclick="selectDuration(this)">
+        <div class="dur-icon">📆</div>
+        <div class="dur-label">6 Months</div>
+        <div class="dur-days">182 days</div>
+      </div>
+      <div class="duration-option selected" data-days="365" data-label="1 Year" onclick="selectDuration(this)">
+        <div class="dur-icon">🗓️</div>
+        <div class="dur-label">1 Year</div>
+        <div class="dur-days">365 days</div>
+      </div>
+    </div>
+    <button class="auth-btn auth-btn-primary" onclick="startSurvey()">🎯 Start Survey</button>
+    <div class="logout-link">
+      <a onclick="doLogout()">Logout</a>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 5: CHART ==================== -->
+<div class="screen chart-screen" id="screenChart">
+  <div class="header">
+    <h1>💰 Money Collecting Chart</h1>
+
+    <div class="date-display" id="dateDisplay"></div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="label">Total Balance</div>
+        <div class="value total" id="totalValue">₨0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Boxes Cut</div>
+        <div class="value" id="daysCount">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Remaining</div>
+        <div class="value" id="remainingDays">0</div>
+      </div>
+      <div class="notif-wrapper">
+        <button class="notif-btn" onclick="toggleNotif()">🔔
+          <span class="notif-badge" id="notifBadge">0</span>
+        </button>
+        <div class="notif-panel" id="notifPanel"></div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-text" id="progressText">0 / 0 boxes</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-export" onclick="exportData()">📤 Export</button>
+      <button class="btn btn-delete" onclick="openDeleteModal()">🗑️ Delete Survey</button>
+      <button class="btn btn-logout" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <div class="grid-container">
+    <div class="section-title">Tap a number to mark the amount you added</div>
+    <div class="filter-bar">
+      <input type="number" id="searchNum" placeholder="Jump to #" oninput="jumpToNumber()">
+      <select id="filterSelect" onchange="filterGrid()">
+        <option value="all">Show All</option>
+        <option value="crossed">Crossed Only</option>
+        <option value="uncrossed">Uncrossed Only</option>
+      </select>
+    </div>
+    <div class="number-grid" id="numberGrid"></div>
+  </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== STATE ====================
+let authToken = null;
+let currentUser = null;
+let crossedNumbers = new Set();
+let activityLog = {};   // { "2026-12-27": [10, 5], ... }
+let surveyConfig = null; // { startDate, duration, totalDays, label }
+let saveTimeout = null;
+
+// ==================== HELPERS ====================
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { weekday:'short', day:'numeric', month:'short' });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showLoading(text) {
+  document.getElementById('loadingText').textContent = text || 'Loading...';
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('show');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function showError(elementId, msg) {
+  const el = document.getElementById(elementId);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function hideError(elementId) {
+  document.getElementById(elementId).classList.remove('show');
+}
+
+async function apiCall(endpoint, body) {
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ==================== AUTH: REGISTER ====================
+async function doRegister() {
+  hideError('registerError');
+  const userId = document.getElementById('regUserId').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+
+  if (!userId || !email || !password) {
+    showError('registerError', 'All fields are required');
+    return;
+  }
+  if (userId.length < 3) {
+    showError('registerError', 'User ID must be at least 3 characters');
+    return;
+  }
+  if (!email.toLowerCase().endsWith('@gmail.com')) {
+    showError('registerError', 'Email must be a @gmail.com address');
+    return;
+  }
+  if (password.length < 4) {
+    showError('registerError', 'Password must be at least 4 characters');
+    return;
+  }
+
+  showLoading('Creating account...');
+  try {
+    const data = await apiCall('/api/auth', {
+      action: 'register', userId, email, password
+    });
+    authToken = data.token;
+    currentUser = { userId: data.userId, email: data.email };
+    // Cache session
+    localStorage.setItem('mc_token', data.token);
+    localStorage.setItem('mc_user', JSON.stringify(currentUser));
+    hideLoading();
+    showToast('Account created! 🎉');
+    loadChartData();
+  } catch(e) {
+    hideLoading();
+    showError('registerError', e.message);
+  }
+}
+
+// ==================== AUTH: LOGIN ====================
+async function doLogin() {
+  hideError('loginError');
+  const userId = document.getElementById('loginUserId').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  if (!userId || !password) {
+    showError('loginError', 'User ID and password required');
+    return;
+  }
+
+  showLoading('Logging in...');
+  try {
+    const data = await apiCall('/api/auth', {
+      action: 'login', userId, password
+    });
+    authToken = data.token;
+    currentUser = { userId: data.userId, email: data.email };
+    localStorage.setItem('mc_token', data.token);
+    localStorage.setItem('mc_user', JSON.stringify(currentUser));
+    hideLoading();
+    showToast('Welcome back! 👋');
+    loadChartData();
+  } catch(e) {
+    hideLoading();
+    showError('loginError', e.message);
+  }
+}
+
+// ==================== AUTH: FORGOT PASSWORD ====================
+async function doForgot() {
+  hideError('forgotError');
+  document.getElementById('passwordReveal').classList.remove('show');
+  const userId = document.getElementById('forgotUserId').value.trim();
+  const email = document.getElementById('forgotEmail').value.trim();
+
+  if (!userId || !email) {
+    showError('forgotError', 'Both User ID and Email are required');
+    return;
+  }
+
+  showLoading('Looking up account...');
+  try {
+    const data = await apiCall('/api/auth', {
+      action: 'forgot', userId, email
+    });
+    hideLoading();
+    document.getElementById('revealedPassword').textContent = data.password;
+    document.getElementById('passwordReveal').classList.add('show');
+  } catch(e) {
+    hideLoading();
+    showError('forgotError', e.message);
+  }
+}
+
+// ==================== AUTH: LOGOUT ====================
+async function doLogout() {
+  showLoading('Logging out...');
+  try {
+    if (authToken) {
+      await apiCall('/api/auth', { action: 'logout', token: authToken });
+    }
+  } catch(e) {}
+  authToken = null;
+  currentUser = null;
+  crossedNumbers = new Set();
+  activityLog = {};
+  surveyConfig = null;
+  localStorage.removeItem('mc_token');
+  localStorage.removeItem('mc_user');
+  hideLoading();
+  showScreen('screenLogin');
+  showToast('Logged out successfully');
+  // Clear form fields
+  document.getElementById('loginUserId').value = '';
+  document.getElementById('loginPassword').value = '';
+}
+
+// ==================== CHECK CACHED SESSION ====================
+async function checkCachedSession() {
+  const token = localStorage.getItem('mc_token');
+  const user = localStorage.getItem('mc_user');
+  if (!token || !user) return false;
+
+  try {
+    const data = await apiCall('/api/auth', { action: 'check', token });
+    if (data.valid) {
+      authToken = token;
+      currentUser = JSON.parse(user);
+      return true;
+    }
+  } catch(e) {}
+  localStorage.removeItem('mc_token');
+  localStorage.removeItem('mc_user');
+  return false;
+}
+
+// ==================== LOAD CHART DATA ====================
+async function loadChartData() {
+  showLoading('Loading your data...');
+  try {
+    const data = await apiCall('/api/data', { action: 'load', token: authToken });
+    hideLoading();
+
+    if (data.chartData && data.chartData.survey) {
+      // Existing survey — load it
+      surveyConfig = data.chartData.survey;
+      crossedNumbers = new Set(data.chartData.crossed || []);
+      activityLog = data.chartData.log || {};
+      showChartScreen();
+    } else {
+      // No survey — show setup
+      showSetupScreen();
+    }
+  } catch(e) {
+    hideLoading();
+    // If session expired
+    if (e.message.includes('Session') || e.message.includes('authenticated')) {
+      showToast('Session expired. Please login again.');
+      localStorage.removeItem('mc_token');
+      localStorage.removeItem('mc_user');
+      showScreen('screenLogin');
+    } else {
+      showToast('Error loading data. Check connection.');
+    }
+  }
+}
+
+// ==================== SURVEY SETUP ====================
+function showSetupScreen() {
+  document.getElementById('setupUserId').textContent = currentUser.userId;
+  // Default start date = today
+  document.getElementById('surveyStartDate').value = todayStr();
+  showScreen('screenSetup');
+}
+
+let selectedDuration = { days: 365, label: '1 Year' };
+
+function selectDuration(el) {
+  document.querySelectorAll('.duration-option').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedDuration = {
+    days: parseInt(el.dataset.days),
+    label: el.dataset.label
+  };
+}
+
+async function startSurvey() {
+  const startDate = document.getElementById('surveyStartDate').value;
+  if (!startDate) {
+    showToast('Please select a start date');
+    return;
+  }
+
+  surveyConfig = {
+    startDate,
+    duration: selectedDuration.days,
+    totalDays: selectedDuration.days,
+    label: selectedDuration.label
+  };
+
+  crossedNumbers = new Set();
+  activityLog = {};
+
+  showLoading('Starting survey...');
+  try {
+    await saveChartData();
+    hideLoading();
+    showToast('Survey started! 🎯');
+    showChartScreen();
+  } catch(e) {
+    hideLoading();
+    showToast('Error starting survey: ' + e.message);
+  }
+}
+
+// ==================== CHART SCREEN ====================
+function showChartScreen() {
+  buildGrid();
+  updateStats();
+  updateNotif();
+  showScreen('screenChart');
+}
+
+// Calculate dynamic end date: today + remaining days
+function getEndDate() {
+  const remaining = surveyConfig.totalDays - crossedNumbers.size;
+  if (remaining <= 0) return todayStr();
+  const end = new Date();
+  end.setDate(end.getDate() + remaining);
+  return end.getFullYear() + '-' + String(end.getMonth()+1).padStart(2,'0') + '-' + String(end.getDate()).padStart(2,'0');
+}
+
+// ==================== GRID ====================
+function buildGrid() {
+  const grid = document.getElementById('numberGrid');
+  grid.innerHTML = '';
+  const total = surveyConfig.totalDays;
+
+  for (let i = 1; i <= total; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'num-cell' + (crossedNumbers.has(i) ? ' crossed' : '');
+    cell.textContent = i;
+    cell.dataset.num = i;
+    cell.id = 'cell-' + i;
+    cell.addEventListener('click', () => toggleNumber(i));
+    grid.appendChild(cell);
+  }
+}
+
+function toggleNumber(num) {
+  const today = todayStr();
+
+  if (crossedNumbers.has(num)) {
+    crossedNumbers.delete(num);
+    if (activityLog[today]) {
+      activityLog[today] = activityLog[today].filter(n => n !== num);
+      if (activityLog[today].length === 0) delete activityLog[today];
+    }
+    showToast(`Removed ₨${num}`);
+  } else {
+    crossedNumbers.add(num);
+    if (!activityLog[today]) activityLog[today] = [];
+    activityLog[today].push(num);
+    showToast(`Added ₨${num} 💰`);
+  }
+
+  const cell = document.getElementById('cell-' + num);
+  if (cell) cell.classList.toggle('crossed');
+
+  updateStats();
+  updateNotif();
+  debouncedSave();
+}
+
+// ==================== AUTO-SAVE (debounced) ====================
+function debouncedSave() {
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => saveChartData(), 1500);
+}
+
+async function saveChartData() {
+  if (!authToken) return;
+  try {
+    await apiCall('/api/data', {
+      action: 'save',
+      token: authToken,
+      chartData: {
+        crossed: [...crossedNumbers],
+        log: activityLog,
+        survey: surveyConfig
+      }
+    });
+  } catch(e) {
+    console.error('Save error:', e);
+  }
+}
+
+// ==================== STATS ====================
+function updateStats() {
+  const total = [...crossedNumbers].reduce((sum, n) => sum + n, 0);
+  const boxesCut = crossedNumbers.size;
+  const remaining = surveyConfig.totalDays - boxesCut;
+  const pct = ((boxesCut / surveyConfig.totalDays) * 100).toFixed(1);
+
+  // Dynamic end date = today + remaining days
+  const endDateStr = getEndDate();
+
+  // Update date display
+  const dateDisplay = document.getElementById('dateDisplay');
+  const remainingText = remaining > 0 ? ` (${remaining} day${remaining>1?'s':''} left)` : ' ✅ Done!';
+  dateDisplay.innerHTML = `
+    <div class="date-item start">
+      <div class="d-label">📅 Start Date</div>
+      <div class="d-value">${formatDate(surveyConfig.startDate)}</div>
+    </div>
+    <div class="date-item end">
+      <div class="d-label">🏁 End Date</div>
+      <div class="d-value">${formatDate(endDateStr)}${remainingText}</div>
+    </div>
+    <div class="date-item">
+      <div class="d-label">👤 User</div>
+      <div class="d-value">${currentUser.userId}</div>
+    </div>
+  `;
+
+  document.getElementById('totalValue').textContent = '₨' + total.toLocaleString();
+  document.getElementById('daysCount').textContent = boxesCut;
+  document.getElementById('remainingDays').textContent = Math.max(0, remaining);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${boxesCut} / ${surveyConfig.totalDays} boxes cut (${pct}%)`;
+}
+
+// ==================== NOTIFICATION (DATE-BASED) ====================
+function updateNotif() {
+  const badge = document.getElementById('notifBadge');
+  const panel = document.getElementById('notifPanel');
+  const today = todayStr();
+
+  // Calculate calendar days passed since survey start (up to today)
+  const startDate = new Date(surveyConfig.startDate + 'T00:00:00');
+  const todayDate = new Date(today + 'T00:00:00');
+  const calendarDaysPassed = Math.max(0, Math.round((todayDate - startDate) / (1000*60*60*24)) + 1);
+
+  const boxesCut = crossedNumbers.size;
+  const activeDays = Object.keys(activityLog).length;
+
+  // Missing = calendar days passed - boxes cut (each box = 1 day)
+  // If user cut more boxes than days passed, they're ahead (no missing)
+  const missingCount = Math.max(0, calendarDaysPassed - boxesCut);
+
+  // Find specific dates with no activity
+  const missedDates = [];
+  const checkDate = new Date(surveyConfig.startDate + 'T00:00:00');
+  const limitDate = todayDate <= new Date(surveyConfig.startDate + 'T00:00:00') ? startDate : todayDate;
+
+  while (checkDate <= limitDate) {
+    const ds = checkDate.getFullYear() + '-' + String(checkDate.getMonth()+1).padStart(2,'0') + '-' + String(checkDate.getDate()).padStart(2,'0');
+    if (!activityLog[ds]) {
+      missedDates.push(ds);
+    }
+    checkDate.setDate(checkDate.getDate() + 1);
+  }
+
+  if (missingCount <= 0) {
+    // All caught up or ahead!
+    badge.classList.remove('show');
+    if (boxesCut >= surveyConfig.totalDays) {
+      panel.innerHTML = `<div class="no-issues">🎉 Survey COMPLETE! All ${surveyConfig.totalDays} boxes cut. You're a champion! 🏆</div>`;
+    } else {
+      const ahead = boxesCut - calendarDaysPassed;
+      let msg = `✅ No missing days!`;
+      if (ahead > 0) {
+        msg += `<br><br>You're <strong>${ahead} box${ahead>1?'es':''} ahead</strong> of schedule! Keep going! 💪`;
+      } else {
+        msg += `<br><br>You're right on pace. Keep cutting 1 box per day! 💪`;
+      }
+      panel.innerHTML = `<div class="no-issues">${msg}</div>`;
+    }
+  } else {
+    // There are missing days
+    badge.textContent = missingCount > 99 ? '99+' : missingCount;
+    badge.classList.add('show');
+
+    let html = `<h3>⚠️ Money Adding Missing!</h3>`;
+    html += `<div class="missing-item" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:#fbbf24;">
+      📊 <strong>${calendarDaysPassed}</strong> days passed since start, but only <strong>${boxesCut}</strong> box${boxesCut!==1?'es':''} cut.<br>
+      <strong>${missingCount} day${missingCount!==1?'s':''} missing!</strong>
+    </div>`;
+
+    // Show missed dates (up to 10 most recent)
+    const recent = missedDates.slice(-10).reverse();
+    recent.forEach(ds => {
+      html += `<div class="missing-item"><span class="missed-date">${formatDate(ds)}</span> — No box cut ❌</div>`;
+    });
+    if (missedDates.length > 10) {
+      html += `<div class="missing-item" style="text-align:center;">...and ${missedDates.length - 10} more</div>`;
+    }
+
+    // Action needed
+    html += `<div class="action-needed">
+      🔔 Cut <strong>${missingCount} box${missingCount!==1?'es':''}</strong> to cover the missing day${missingCount!==1?'s':''}!<br>
+      <span style="font-weight:400;font-size:0.75rem;opacity:0.8;">Each box you cut = 1 day recovered</span>
+    </div>`;
+
+    panel.innerHTML = html;
+  }
+}
+
+function toggleNotif() {
+  document.getElementById('notifPanel').classList.toggle('show');
+}
+
+document.addEventListener('click', (e) => {
+  const wrapper = document.querySelector('.notif-wrapper');
+  if (wrapper && !wrapper.contains(e.target)) {
+    document.getElementById('notifPanel').classList.remove('show');
+  }
+});
+
+// ==================== DELETE SURVEY ====================
+function openDeleteModal() {
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('show');
+}
+
+async function confirmDeleteSurvey() {
+  closeModal();
+  showLoading('Deleting survey...');
+  try {
+    await apiCall('/api/data', { action: 'delete', token: authToken });
+    crossedNumbers = new Set();
+    activityLog = {};
+    surveyConfig = null;
+    hideLoading();
+    showToast('Survey deleted 🗑️');
+    showSetupScreen();
+  } catch(e) {
+    hideLoading();
+    showToast('Error deleting: ' + e.message);
+  }
+}
+
+// ==================== GRID HELPERS ====================
+function jumpToNumber() {
+  const val = parseInt(document.getElementById('searchNum').value);
+  if (val >= 1 && val <= surveyConfig.totalDays) {
+    const cell = document.getElementById('cell-' + val);
+    if (cell) {
+      cell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      cell.style.boxShadow = '0 0 0 3px var(--primary)';
+      setTimeout(() => { cell.style.boxShadow = ''; }, 1500);
+    }
+  }
+}
+
+function filterGrid() {
+  const filter = document.getElementById('filterSelect').value;
+  document.querySelectorAll('.num-cell').forEach(cell => {
+    const num = parseInt(cell.dataset.num);
+    const isCrossed = crossedNumbers.has(num);
+    if (filter === 'all') cell.style.display = '';
+    else if (filter === 'crossed') cell.style.display = isCrossed ? '' : 'none';
+    else cell.style.display = isCrossed ? 'none' : '';
+  });
+}
+
+function exportData() {
+  const sorted = [...crossedNumbers].sort((a, b) => a - b);
+  const total = sorted.reduce((s, n) => s + n, 0);
+  let text = `💰 MONEY CHART - ${surveyConfig.label} SURVEY\n`;
+  text += `Start: ${formatDate(surveyConfig.startDate)}\n`;
+  text += `User: ${currentUser.userId}\n`;
+  text += '================================\n';
+  text += `Total Balance: ₨${total.toLocaleString()}\n`;
+  text += `Days Active: ${Object.keys(activityLog).length} / ${surveyConfig.totalDays}\n\n`;
+  text += 'Daily Log:\n';
+  Object.keys(activityLog).sort().forEach(date => {
+    const amounts = activityLog[date];
+    text += `  ${formatDate(date)}: ₨${amounts.join(' + ₨')} = ₨${amounts.reduce((s,n)=>s+n,0)}\n`;
+  });
+  text += `\nGrand Total: ₨${total.toLocaleString()}\n`;
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'money-chart-summary.txt';
+  a.click();
+  showToast('Exported! 📤');
+}
+
+// ==================== INIT ====================
+async function init() {
+  showLoading('Checking session...');
+  const hasSession = await checkCachedSession();
+  hideLoading();
+
+  if (hasSession) {
+    showToast('Welcome back! 👋');
+    loadChartData();
+  } else {
+    showScreen('screenLogin');
+  }
+}
+
+// Enter key support
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const active = document.querySelector('.screen.active');
+    if (active.id === 'screenLogin') doLogin();
+    else if (active.id === 'screenRegister') doRegister();
+    else if (active.id === 'screenForgot') doForgot();
+  }
+});
+
+init();
+</script>
+</body>
+</html>
