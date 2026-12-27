@@ -1,7 +1,14 @@
-import { kv } from '@vercel/kv';
+import Redis from 'ioredis';
+
+function getRedis() {
+  return new Redis(process.env.REDIS_URL, {
+    maxRetriesPerRequest: 3,
+    lazyConnect: true,
+    enableAutoPipelining: true
+  });
+}
 
 export default async function handler(req, res) {
-  // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -11,52 +18,67 @@ export default async function handler(req, res) {
 
   const { action, token } = req.body;
 
+  const redis = getRedis();
+  let redisError = false;
+
   try {
-    // Verify session first
+    await redis.connect();
+  } catch (e) {
+    redisError = true;
+  }
+
+  if (redisError) {
+    return res.status(500).json({ error: 'Database connection failed.' });
+  }
+
+  try {
     if (!token) {
+      await redis.disconnect();
       return res.status(401).json({ error: 'Not authenticated' });
     }
 
-    const session = await kv.get(`session:${token}`);
-    if (!session) {
+    const rawSession = await redis.get(`session:${token}`);
+    if (!rawSession) {
+      await redis.disconnect();
       return res.status(401).json({ error: 'Session expired. Please login again.' });
     }
 
+    const session = JSON.parse(rawSession);
     const userId = session.userId;
 
-    // ===================== SAVE CHART DATA =====================
     if (action === 'save') {
       const { chartData } = req.body;
-
       if (!chartData) {
+        await redis.disconnect();
         return res.status(400).json({ error: 'No chart data provided' });
       }
-
-      await kv.set(`chart:${userId}`, chartData);
-
+      await redis.set(`chart:${userId}`, JSON.stringify(chartData));
+      await redis.disconnect();
       return res.status(200).json({ message: 'Data saved successfully' });
     }
 
-    // ===================== LOAD CHART DATA =====================
     if (action === 'load') {
-      const chartData = await kv.get(`chart:${userId}`);
-
-      return res.status(200).json({
-        chartData: chartData || null
-      });
+      const raw = await redis.get(`chart:${userId}`);
+      await redis.disconnect();
+      let chartData = null;
+      if (raw) {
+        try { chartData = JSON.parse(raw); } catch(e) { chartData = null; }
+      }
+      return res.status(200).json({ chartData });
     }
 
-    // ===================== DELETE CHART DATA =====================
     if (action === 'delete') {
-      await kv.del(`chart:${userId}`);
-
+      await redis.del(`chart:${userId}`);
+      await redis.disconnect();
       return res.status(200).json({ message: 'Survey deleted successfully' });
     }
 
+    await redis.disconnect();
     return res.status(400).json({ error: 'Invalid action' });
 
   } catch (err) {
     console.error('Data API error:', err);
+    await redis.disconnect();
     return res.status(500).json({ error: 'Server error. Please try again.' });
   }
 }
